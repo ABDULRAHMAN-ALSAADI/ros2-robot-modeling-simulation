@@ -28,13 +28,17 @@ Developed by **Abdulrahman Alsaadi** as part of hands-on ROS 2 Level 2 practice 
 
 ## Robot models
 
-| Model | Robot description | RViz2 | Gazebo bringup |
+| Model | Robot description | RViz2 | Gazebo |
 | --- | --- | --- | --- |
-| Differential-drive mobile robot + camera | [my_robot.urdf.xacro](src/my_robot_description/urdf/my_robot.urdf.xacro) | Available | Configured |
-| Standalone 2-DOF robotic arm | [robotics_arm.xacro](src/my_robot_description/urdf/robotics_arm.xacro) | Available | Configured |
-| Mobile manipulator | [mobile_manipulator.xacro](src/my_robot_description/urdf/mobile_manipulator.xacro) | Available | Configured |
+| Differential-drive mobile robot + camera | [my_robot.urdf.xacro](src/my_robot_description/urdf/my_robot.urdf.xacro) | Visualized | Spawned |
+| Standalone 2-DOF robotic arm | [robotics_arm.xacro](src/my_robot_description/urdf/robotics_arm.xacro) | Visualized | Spawned |
+| Mobile manipulator | [mobile_manipulator.xacro](src/my_robot_description/urdf/mobile_manipulator.xacro) | Visualized | Spawned |
 
 ### 01 — Differential-drive mobile robot
+
+![Differential-drive mobile robot in the furnished Gazebo world with RViz showing its URDF model and TF frames](docs/images/mobile-robot.png)
+
+*Mobile robot — Gazebo simulation (left) and RViz2 robot model with TF frames (right).*
 
 The platform uses two independently driven wheels and a passive spherical support. The wheel joint definitions, geometry, collision models and inertial properties are separated from the simulation plugins.
 
@@ -53,6 +57,10 @@ The Gazebo DiffDrive plugin accepts velocity commands and publishes the odometry
 
 ### 02 — Standalone 2-DOF robotic arm
 
+![Standalone two-joint robotic arm in Gazebo and RViz showing its link frames](docs/images/robotic-arm.webp)
+
+*Standalone arm — the model spawned independently in the same furnished world, with corresponding RViz2 visualization.*
+
 The arm consists of a fixed base, a forearm and a second moving link (hand). Each revolute joint is driven by a Gazebo JointPositionController and its simulated joint state is exposed to ROS.
 
 | Parameter | Modeled value |
@@ -65,11 +73,15 @@ The arm consists of a fixed base, a forearm and a second moving link (hand). Eac
 
 ### 03 — Mobile manipulator
 
+![Combined mobile base and mounted two-joint arm in the furnished Gazebo world and RViz](docs/images/mobile-manipulator.webp)
+
+*Mobile manipulator — the integrated base and arm in Gazebo, alongside the complete RViz2 model and TF frames.*
+
 The combined description reuses the mobile-base and arm-component Xacro files without introducing a second root frame. The arm mounts on the base using a fixed joint at `x = 0.25 m` and `z = base_height`.
 
 The combined model also includes the mobile robot's RGB camera and uses the same differential-drive and arm joint-position controller definitions as the standalone models. A single Gazebo JointStatePublisher reports the two drive wheels and both arm joints on one stream. The dedicated bridge connects all four actuated joints, the camera, simulation clock and odometry TF to ROS 2.
 
-The base accepts velocity commands and the two arm joints accept independent position targets. Coordinated task planning and autonomous navigation are future extensions; the newly integrated simulation still requires a full runtime demonstration.
+The base accepts velocity commands and the two arm joints accept independent position targets. Coordinated task planning and autonomous navigation are future extensions. The combined model has been spawned and visualized successfully; full motion, sensor-stream and joint-feedback tests remain to be documented.
 
 ## System architecture
 
@@ -116,6 +128,10 @@ ros2-robot-modeling-simulation/
 ├── scripts/
 │   └── validate_models.py          # Expand and verify all model entry points
 ├── docs/
+│   ├── images/                     # Original Gazebo and RViz2 screenshots
+│   │   ├── mobile-robot.png
+│   │   ├── robotic-arm.webp
+│   │   └── mobile-manipulator.webp
 │   └── tf/                         # Preserved TF inspection evidence
 └── src/
     ├── my_robot_description/        # Robot modeling and visualization
@@ -361,13 +377,14 @@ Optionally install `liburdfdom-tools` to validate the expanded URDF with `check_
 - [x] Separate Gazebo launch configurations and topic bridges for all three robot models
 - [x] Shared furnished world, reusable base and arm simulation plugins, and unified combined joint feedback
 - [x] Preserved historical TF documentation
-- [ ] Re-run all models in a fresh ROS 2 Jazzy / Gazebo Harmonic environment after repository cleanup
-- [ ] Capture updated RViz and Gazebo demonstrations for each model
+- [x] Spawn and visualize all three models independently in the furnished world
+- [x] Capture Gazebo and RViz2 screenshots for each model (25 December 2026)
+- [ ] Record motion and sensor demonstrations for each applicable model
 - [ ] Validate combined base motion, arm joints, camera and TF together in Gazebo
 - [ ] Explore coordinated manipulation and navigation planning
 - [ ] Explore ros2_control, Nav2, SLAM, and MoveIt 2 in follow-up work
 
-The configurations have been organized for reproducibility, but fresh simulator runtime verification is still required. No physical-hardware or autonomous-navigation performance claims are made.
+The three screenshots above document successful spawning and RViz2 visualization in the furnished world on 25 December 2026; each shows an OK robot-model status and TF visualization. They demonstrate visual runtime integration, not a quantitative motion, sensor-stream, or controller-performance test. No physical-hardware or autonomous-navigation performance claims are made.
 
 ## Author and learning resources
 
