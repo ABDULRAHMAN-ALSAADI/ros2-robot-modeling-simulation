@@ -1,0 +1,28 @@
+<launch>
+  <!-- Shared, isolated visualization launch. Use one of the named model wrappers. -->
+  <arg name="model_file"/>
+  <arg name="model_id"/>
+  <arg name="topic_prefix"/>
+
+  <let name="urdf_path" value="$(find-pkg-share my_robot_description)/urdf/$(var model_file)"/>
+  <let name="rviz_config_path" value="$(find-pkg-share my_robot_description)/rviz/urdf_config.rviz"/>
+
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" name="$(var model_id)_state_publisher" output="screen">
+    <param name="robot_description" type="str" value="$(command 'xacro $(var urdf_path)')"/>
+    <remap from="/robot_description" to="$(var topic_prefix)/robot_description"/>
+    <remap from="/joint_states" to="$(var topic_prefix)/joint_states"/>
+    <remap from="/tf" to="$(var topic_prefix)/tf"/>
+    <remap from="/tf_static" to="$(var topic_prefix)/tf_static"/>
+  </node>
+
+  <node pkg="joint_state_publisher_gui" exec="joint_state_publisher_gui" name="$(var model_id)_joint_gui" output="screen">
+    <remap from="/robot_description" to="$(var topic_prefix)/robot_description"/>
+    <remap from="/joint_states" to="$(var topic_prefix)/joint_states"/>
+  </node>
+
+  <node pkg="rviz2" exec="rviz2" name="$(var model_id)_rviz" output="screen" args="-d $(var rviz_config_path)">
+    <remap from="/robot_description" to="$(var topic_prefix)/robot_description"/>
+    <remap from="/tf" to="$(var topic_prefix)/tf"/>
+    <remap from="/tf_static" to="$(var topic_prefix)/tf_static"/>
+  </node>
+</launch>

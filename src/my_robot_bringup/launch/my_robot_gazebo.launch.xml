@@ -4,15 +4,19 @@
 
   <let name="robot_urdf_path"
        value="$(find-pkg-share my_robot_description)/urdf/my_robot.urdf.xacro"/>
-  <node pkg="robot_state_publisher" exec="robot_state_publisher">
-    <param name="robot_description" value="$(command 'xacro $(var robot_urdf_path)')"/>
+  <!-- Expand once and supply the identical XML to both ROS and Gazebo. -->
+  <let name="robot_description" value="$(command 'xacro $(var robot_urdf_path)')"/>
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description" type="str" value="$(var robot_description)"/>
     <param name="use_sim_time" value="true"/>
   </node>
 
   <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
     <arg name="gz_args" value="$(var world) -r"/>
   </include>
-  <node pkg="ros_gz_sim" exec="create" args="-topic robot_description -name my_robot"/>
+  <node pkg="ros_gz_sim" exec="create" args="-world empty -param robot_description -name my_robot" output="screen">
+    <param name="robot_description" type="str" value="$(var robot_description)"/>
+  </node>
 
   <let name="gz_config_path"
        value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge.yaml"/>

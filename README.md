@@ -76,8 +76,9 @@ This model is provided for RViz2 kinematic visualization. A unified simulation b
 ```mermaid
 flowchart LR
     X["URDF / Xacro"] --> RSP["robot_state_publisher"]
-    RSP -->|robot_description| GZ["Gazebo Sim"]
-    RSP -->|TF / TF static| RV["RViz2"]
+    X -->|expanded URDF parameter| SPAWN["ros_gz_sim create"]
+    SPAWN --> GZ["Gazebo Sim"]
+    RSP -->|robot_description / TF| RV["RViz2"]
     CMD["ROS 2 CLI / control nodes"] -->|commands| BR["ros_gz_bridge"]
     BR -->|velocity / joint targets| GZ
     GZ -->|joint states / TF / clock / camera| BR
@@ -85,7 +86,7 @@ flowchart LR
     BR -->|camera / TF| RV
 ```
 
-The standalone arm and mobile-base simulation use separate bridge configurations, while the description package and common RViz configuration are shared.
+The standalone arm and mobile-base simulation use separate bridge configurations. Each Gazebo launch expands its Xacro once and passes the same XML explicitly to robot_state_publisher and the Gazebo create node. Spawning does not depend on waiting for the robot_description topic; RViz still receives the description and TF from robot_state_publisher.
 
 ### Robot coordinate frames
 
@@ -107,9 +108,11 @@ A recorded TF inspection from **17 December 2026** is preserved under [docs/tf](
 ## Repository structure
 
 ```text
-ros2_level2/
+ros2-robot-modeling-simulation/
 ├── README.md
 ├── .gitignore
+├── scripts/
+│   └── validate_models.py          # Expand and verify all model entry points
 ├── docs/
 │   └── tf/                         # Preserved TF inspection evidence
 └── src/
@@ -117,9 +120,13 @@ ros2_level2/
     │   ├── CMakeLists.txt
     │   ├── package.xml
     │   ├── launch/
-    │   │   ├── display.launch.xml
-    │   │   ├── display2.launch.xml
-    │   │   └── display_manipulator.launch.xml
+    │   │   ├── display_model.launch.xml             # Shared visualization launch
+    │   │   ├── display_mobile.launch.xml
+    │   │   ├── display_arm.launch.xml
+    │   │   ├── display_mobile_manipulator.launch.xml
+    │   │   ├── display.launch.xml                   # Original compatibility launch
+    │   │   ├── display2.launch.xml                  # Original compatibility launch
+    │   │   └── display_manipulator.launch.xml       # Original compatibility launch
     │   ├── rviz/
     │   │   └── urdf_config.rviz
     │   └── urdf/
@@ -168,7 +175,7 @@ source /opt/ros/jazzy/setup.bash
 sudo apt update
 sudo apt install ros-jazzy-ros-gz python3-colcon-common-extensions python3-rosdep
 
-git clone https://github.com/ABDULRAHMAN-ALSAADI/ros2_level2.git ros2_robot_ws
+git clone https://github.com/ABDULRAHMAN-ALSAADI/ros2-robot-modeling-simulation.git ros2_robot_ws
 cd ros2_robot_ws
 
 rosdep update
@@ -194,16 +201,18 @@ Run one robot configuration at a time. The examples below assume the workspace i
 
 ```bash
 # Mobile robot and camera frames
-ros2 launch my_robot_description display.launch.xml
+ros2 launch my_robot_description display_mobile.launch.xml
 
 # Standalone robotic arm
-ros2 launch my_robot_description display2.launch.xml
+ros2 launch my_robot_description display_arm.launch.xml
 
 # Combined mobile manipulator
-ros2 launch my_robot_description display_manipulator.launch.xml
+ros2 launch my_robot_description display_mobile_manipulator.launch.xml
 ```
 
-The launch files start robot_state_publisher, joint_state_publisher_gui and RViz2. Use the GUI to move the non-fixed joints and inspect the TF display. The default RViz fixed frame is `base_footprint`.
+The named visualization launches start robot_state_publisher, joint_state_publisher_gui and RViz2 using an isolated topic prefix: `/mobile`, `/arm` or `/manipulator`. Robot descriptions, joint states and TF are isolated so that an RViz instance cannot accidentally pick up the other robot's description. The default RViz fixed frame is `base_footprint`. Use the GUI to move the non-fixed joints and inspect the TF display.
+
+The original `display.launch.xml`, `display2.launch.xml` and `display_manipulator.launch.xml` remain available for course exercises on the standard global ROS topics. Run only one original display or Gazebo launch at a time to avoid conflicting publishers. Gazebo bringup continues to use standard global topics.
 
 ### Gazebo — differential-drive mobile robot
 
@@ -275,6 +284,21 @@ The robot_state_publisher additionally produces the robot's link transforms on `
 ## Validation and debugging
 
 Useful commands when modifying the models:
+
+From the workspace root with ROS 2 sourced, expand and verify all three Xacro models:
+
+```bash
+python3 scripts/validate_models.py
+```
+
+If the wrong robot appears in RViz, close old launch processes, rebuild and source the current workspace, then use the named display commands above. If Gazebo shows repeated 'Waiting messages on topic [robot_description]', check that you are not launching the original installed files. The updated Gazebo launch passes the URDF explicitly as a parameter. Use `ros2 pkg prefix my_robot_bringup` and `ros2 pkg prefix my_robot_description` to verify which workspace overlay ROS 2 resolves. For an isolated mobile visualization, inspect `/mobile/robot_description`, `/mobile/joint_states`, and TF with:
+
+```bash
+ros2 topic echo /mobile/robot_description --once --qos-durability transient_local
+ros2 run tf2_tools view_frames --ros-args -r /tf:=/mobile/tf -r /tf_static:=/mobile/tf_static
+```
+
+The following commands use the standard global topics for the original display launches and Gazebo bringup:
 
 ```bash
 # Expand and inspect the descriptions

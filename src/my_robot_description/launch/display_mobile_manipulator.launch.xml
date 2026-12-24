@@ -1,0 +1,7 @@
+<launch>
+  <include file="$(find-pkg-share my_robot_description)/launch/display_model.launch.xml">
+    <arg name="model_file" value="mobile_manipulator.xacro"/>
+    <arg name="model_id" value="manipulator"/>
+    <arg name="topic_prefix" value="/manipulator"/>
+  </include>
+</launch>
