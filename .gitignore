@@ -1,0 +1,18 @@
+# ROS 2 / colcon generated workspace output
+/build/
+/install/
+/log/
+
+# Generated TF diagnostics (curated examples belong under docs/tf/)
+/frames_*.gv
+/frames_*.pdf
+
+# Python and editor artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

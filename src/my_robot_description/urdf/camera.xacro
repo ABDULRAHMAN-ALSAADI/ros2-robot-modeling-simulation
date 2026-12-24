@@ -63,7 +63,7 @@
             <far>15</far>
         </clip>
         <noise>
-           <Type>gaussian</Type>
+           <type>gaussian</type>
            <mean>0.0</mean>
            <stddev>0.007</stddev>
         </noise>

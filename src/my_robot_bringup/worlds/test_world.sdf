@@ -71,42 +71,42 @@
       <self_collide>false</self_collide>
     </model>
     <include>
-      <uri>file:///home/kambe/.gz/fuel/fuel.gazebosim.org/openrobotics/models/dining table/1</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Dining Table/1</uri>
       <name>DiningTable</name>
       <pose>-2.512338627595001 0.22726118241839111 0 0 0 0</pose>
     </include>
     <include>
-      <uri>file:///home/kambe/.gz/fuel/fuel.gazebosim.org/openrobotics/models/office chair/1</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Office Chair/1</uri>
       <name>OfficeChair</name>
       <pose>-3.537830114364624 0.024103900417685509 0 0 0 -1.5715090300152836</pose>
     </include>
     <include>
-      <uri>file:///home/kambe/.gz/fuel/fuel.gazebosim.org/openrobotics/models/grey wall/3</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Grey Wall/3</uri>
       <name>grey_wall</name>
       <pose>5.3014101982116699 0.061220500618219376 0 0 0 -1.2706362923604848</pose>
     </include>
     <include>
-      <uri>file:///home/kambe/.gz/fuel/fuel.gazebosim.org/openrobotics/models/grey wall/3</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Grey Wall/3</uri>
       <name>grey_wall_1</name>
       <pose>-7.4817206942958432 -1.4372177728471307 0 0 0 -1.2706399734257159</pose>
     </include>
     <include>
-      <uri>file:///home/kambe/.gz/fuel/fuel.gazebosim.org/openrobotics/models/grey wall/3</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Grey Wall/3</uri>
       <name>grey_wall_0</name>
       <pose>-2.4973299503326416 5.7292437553405762 0 0 0 0</pose>
     </include>
     <include>
-      <uri>file:///home/kambe/.gz/fuel/fuel.gazebosim.org/openrobotics/models/grey wall/3</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Grey Wall/3</uri>
       <name>grey_wall_2</name>
       <pose>1.3035591653075245 -6.4789395396212832 0 0 0 0</pose>
     </include>
     <include>
-      <uri>file:///home/kambe/.gz/fuel/fuel.gazebosim.org/openrobotics/models/turtle/5</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Turtle/5</uri>
       <name>turtle</name>
       <pose>-5.4895679413259479 3.7393281696584593 0.064999989042223899 1.6849569320987131e-17 1.2035471710158223e-06 1.1555282094860014e-16</pose>
     </include>
     <include>
-      <uri>file:///home/kambe/.gz/fuel/fuel.gazebosim.org/openrobotics/models/turtle/5</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Turtle/5</uri>
       <name>turtle_0</name>
       <pose>-3.3525407463014565 -4.6267129373942879 0.065000000832604765 4.0997233329641066e-18 2.9856610455757925e-07 9.1322085780693525e-17</pose>
     </include>

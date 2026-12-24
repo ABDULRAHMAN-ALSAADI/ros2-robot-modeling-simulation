@@ -1,9 +1,0 @@
-/home/kambe/ros2_ws_beg2/build/my_robot_description/CMakeFiles/uninstall.dir
-/home/kambe/ros2_ws_beg2/build/my_robot_description/CMakeFiles/my_robot_description_uninstall.dir
-/home/kambe/ros2_ws_beg2/build/my_robot_description/CMakeFiles/test.dir
-/home/kambe/ros2_ws_beg2/build/my_robot_description/CMakeFiles/edit_cache.dir
-/home/kambe/ros2_ws_beg2/build/my_robot_description/CMakeFiles/rebuild_cache.dir
-/home/kambe/ros2_ws_beg2/build/my_robot_description/CMakeFiles/list_install_components.dir
-/home/kambe/ros2_ws_beg2/build/my_robot_description/CMakeFiles/install.dir
-/home/kambe/ros2_ws_beg2/build/my_robot_description/CMakeFiles/install/local.dir
-/home/kambe/ros2_ws_beg2/build/my_robot_description/CMakeFiles/install/strip.dir
