@@ -2,7 +2,7 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <gazebo>
-    <!-- Joint State publisher -->
+    <!-- Standalone arm joint feedback -->
     <plugin
       filename="gz-sim-joint-state-publisher-system"
       name="gz::sim::systems::JointStatePublisher">
@@ -11,25 +11,8 @@
       <joint_name>forearm_hand_joint</joint_name>
       <topic>/joint_states</topic>
     </plugin>
-
-    <!--Forearm joint position controller -->
-    <plugin
-      filename="gz-sim-joint-position-controller-system"
-      name="gz::sim::systems::JointPositionController">
-
-      <joint_name>base_forearm_joint</joint_name>
-      <topic>/base_forearm_joint/cmd_pos</topic>
-    </plugin>
-    <!--Hand joint position controller -->
-    <plugin
-      filename="gz-sim-joint-position-controller-system"
-      name="gz::sim::systems::JointPositionController">
-
-      <joint_name>forearm_hand_joint</joint_name>
-      <topic>/forearm_hand_joint/cmd_pos</topic>
-
-    </plugin>
-
   </gazebo>
+
+  <xacro:include filename="arm_control_gazebo.xacro"/>
 
 </robot>

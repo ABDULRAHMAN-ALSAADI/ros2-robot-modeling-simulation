@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <gazebo>
+    <!-- Independent arm joint position commands (radians) -->
+    <plugin
+      filename="gz-sim-joint-position-controller-system"
+      name="gz::sim::systems::JointPositionController">
+
+      <joint_name>base_forearm_joint</joint_name>
+      <topic>/base_forearm_joint/cmd_pos</topic>
+    </plugin>
+
+    <plugin
+      filename="gz-sim-joint-position-controller-system"
+      name="gz::sim::systems::JointPositionController">
+
+      <joint_name>forearm_hand_joint</joint_name>
+      <topic>/forearm_hand_joint/cmd_pos</topic>
+
+    </plugin>
+  </gazebo>
+
+</robot>

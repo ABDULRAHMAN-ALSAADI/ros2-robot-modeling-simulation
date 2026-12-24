@@ -21,10 +21,10 @@ Developed by **Abdulrahman Alsaadi** as part of hands-on ROS 2 Level 2 practice 
 - Kinematic trees with fixed, continuous and revolute joints, including a camera optical frame.
 - RViz2 robot-model and TF visualization with interactive joint-state controls.
 - Gazebo differential-drive and joint-state publishing systems for the mobile platform.
-- Gazebo joint-position controllers for the standalone two-joint arm.
+- Gazebo joint-position controllers for the two-joint arm, reused by the combined mobile manipulator.
 - RGB camera sensor with ROS image and camera-info topic bridges.
 - XML launch files, YAML bridge configurations, and a configurable SDF simulation world.
-- A combined base-and-arm model connected through a fixed mounting joint.
+- A combined base-and-arm mobile manipulator with shared drive and arm controllers, RGB camera, and unified joint-state feedback.
 
 ## Robot models
 
@@ -32,7 +32,7 @@ Developed by **Abdulrahman Alsaadi** as part of hands-on ROS 2 Level 2 practice 
 | --- | --- | --- | --- |
 | Differential-drive mobile robot + camera | [my_robot.urdf.xacro](src/my_robot_description/urdf/my_robot.urdf.xacro) | Available | Configured |
 | Standalone 2-DOF robotic arm | [robotics_arm.xacro](src/my_robot_description/urdf/robotics_arm.xacro) | Available | Configured |
-| Mobile manipulator | [mobile_manipulator.xacro](src/my_robot_description/urdf/mobile_manipulator.xacro) | Available | Not yet integrated |
+| Mobile manipulator | [mobile_manipulator.xacro](src/my_robot_description/urdf/mobile_manipulator.xacro) | Available | Configured |
 
 ### 01 — Differential-drive mobile robot
 
@@ -67,7 +67,9 @@ The arm consists of a fixed base, a forearm and a second moving link (hand). Eac
 
 The combined description reuses the mobile-base and arm-component Xacro files without introducing a second root frame. The arm mounts on the base using a fixed joint at `x = 0.25 m` and `z = base_height`.
 
-This model is provided for RViz2 kinematic visualization. A unified simulation bringup, sensor integration and coordinated base/arm control are future extensions rather than implemented capabilities.
+The combined model also includes the mobile robot's RGB camera and uses the same differential-drive and arm joint-position controller definitions as the standalone models. A single Gazebo JointStatePublisher reports the two drive wheels and both arm joints on one stream. The dedicated bridge connects all four actuated joints, the camera, simulation clock and odometry TF to ROS 2.
+
+The base accepts velocity commands and the two arm joints accept independent position targets. Coordinated task planning and autonomous navigation are future extensions; the newly integrated simulation still requires a full runtime demonstration.
 
 ## System architecture
 
@@ -86,7 +88,7 @@ flowchart LR
     BR -->|camera / TF| RV
 ```
 
-The standalone arm and mobile-base simulation use separate bridge configurations. Each Gazebo launch expands its Xacro once and passes the same XML explicitly to robot_state_publisher and the Gazebo create node. Spawning does not depend on waiting for the robot_description topic; RViz still receives the description and TF from robot_state_publisher.
+Each of the three simulation configurations uses its own bridge YAML. All share a common spawn launch file and use the original furnished test world by default. Each Gazebo launch expands its Xacro once and passes the same XML explicitly to robot_state_publisher and the Gazebo create node. Spawning does not depend on waiting for the robot_description topic; RViz still receives the description and TF from robot_state_publisher.
 
 ### Robot coordinate frames
 
@@ -133,10 +135,13 @@ ros2-robot-modeling-simulation/
     │       ├── common_properties.xacro
     │       ├── mobile_base.xacro
     │       ├── mobile_base_gazebo.xacro
+    │       ├── mobile_drive_gazebo.xacro            # Reusable differential-drive setup
     │       ├── camera.xacro
     │       ├── robotics_arm.xacro
     │       ├── arm_component.xacro
     │       ├── arm_gazebo.xacro
+    │       ├── arm_control_gazebo.xacro             # Reusable arm position controllers
+    │       ├── mobile_manipulator_gazebo.xacro      # Combined plugin integration
     │       ├── my_robot.urdf.xacro
     │       └── mobile_manipulator.xacro
     └── my_robot_bringup/            # Gazebo and ROS integration
@@ -144,10 +149,13 @@ ros2-robot-modeling-simulation/
         ├── package.xml
         ├── config/
         │   ├── gazebo_bridge.yaml
-        │   └── arm_bridge.yaml
+        │   ├── arm_bridge.yaml
+        │   └── mobile_manipulator_bridge.yaml
         ├── launch/
+        │   ├── spawn_robot.launch.xml               # Shared simulation launch
         │   ├── my_robot_gazebo.launch.xml
-        │   └── arm_gazebo.launch.xml
+        │   ├── arm_gazebo.launch.xml
+        │   └── mobile_manipulator_gazebo.launch.xml
         └── worlds/
             ├── empty_world.sdf
             └── test_world.sdf
@@ -195,7 +203,7 @@ source install/setup.bash
 
 ## Running the models
 
-Run one robot configuration at a time. The examples below assume the workspace is built and sourced.
+Run one robot configuration at a time. Each Gazebo launch spawns **only** its selected model into the furnished `test_world.sdf` scene, using the same world layout. The examples below assume the workspace is built and sourced.
 
 ### RViz2 — inspect the URDF and joints
 
@@ -255,29 +263,54 @@ Inspect the resulting joint positions:
 ros2 topic echo /joint_states --once
 ```
 
-### Optional furnished test world
+### Gazebo — combined mobile manipulator
 
-The default world is self-contained, with ground, lighting, physics and sensor systems. To use the original furnished scene with tables, chairs, walls and turtle models:
+```bash
+ros2 launch my_robot_bringup mobile_manipulator_gazebo.launch.xml
+```
+
+In a second sourced terminal, test the arm and then the mobile base:
+
+```bash
+ros2 topic pub --once /base_forearm_joint/cmd_pos std_msgs/msg/Float64 "{data: 0.5}"
+ros2 topic pub --once /forearm_hand_joint/cmd_pos std_msgs/msg/Float64 "{data: 0.8}"
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1}, angular: {z: 0.0}}"
+```
+
+After a brief motion test, stop publishing with Ctrl+C, and send a zero velocity command:
+
+```bash
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.0}, angular: {z: 0.0}}"
+ros2 topic echo /joint_states --once
+```
+
+The feedback should contain the two wheel joints and both arm joints. In RViz, use `odom` as the fixed frame to see the platform translate, and add an Image display on `/image_raw` for the RGB camera.
+
+### Simulation worlds
+
+All three launches default to the original furnished `test_world.sdf` (table, chair, walls and turtle models). The model positions, world physics and lighting are preserved. Its external [Gazebo Fuel](https://gazebosim.org/docs/harmonic/fuel_insert/) assets may require network access if not cached locally.
+
+To test without those assets, pass the included self-contained world explicitly:
 
 ```bash
 ros2 launch my_robot_bringup my_robot_gazebo.launch.xml \
-  world:="$(ros2 pkg prefix --share my_robot_bringup)/worlds/test_world.sdf"
+  world:="$(ros2 pkg prefix --share my_robot_bringup)/worlds/empty_world.sdf"
 ```
 
-The furnished scene uses external [Gazebo Fuel](https://gazebosim.org/docs/harmonic/fuel_insert/) assets and may require network access on first use. Both bundled worlds use the name `empty`, which matches the base's bridge paths.
+The same `world:=` override works for the arm and combined manipulator. To use a locally saved copy of the original furnished scene, pass its absolute SDF path with the same option. Both bundled worlds are named `empty`; the launch and mobile-base bridge use this name.
 
 ## ROS 2 interfaces
 
 | ROS topic | Message type | Direction | Model |
 | --- | --- | --- | --- |
-| `/cmd_vel` | `geometry_msgs/msg/Twist` | ROS → Gazebo | Mobile robot |
-| `/base_forearm_joint/cmd_pos` | `std_msgs/msg/Float64` | ROS → Gazebo | Arm |
-| `/forearm_hand_joint/cmd_pos` | `std_msgs/msg/Float64` | ROS → Gazebo | Arm |
-| `/joint_states` | `sensor_msgs/msg/JointState` | Gazebo → ROS | Both |
-| `/tf` | `tf2_msgs/msg/TFMessage` | Gazebo → ROS (mobile-base odom transform) | Mobile robot |
-| `/camera_info` | `sensor_msgs/msg/CameraInfo` | Gazebo → ROS | Mobile robot |
-| `/image_raw` | `sensor_msgs/msg/Image` | Gazebo → ROS | Mobile robot |
-| `/clock` | `rosgraph_msgs/msg/Clock` | Gazebo → ROS | Both |
+| `/cmd_vel` | `geometry_msgs/msg/Twist` | ROS → Gazebo | Mobile robot, combined |
+| `/base_forearm_joint/cmd_pos` | `std_msgs/msg/Float64` | ROS → Gazebo | Arm, combined |
+| `/forearm_hand_joint/cmd_pos` | `std_msgs/msg/Float64` | ROS → Gazebo | Arm, combined |
+| `/joint_states` | `sensor_msgs/msg/JointState` | Gazebo → ROS | All three |
+| `/tf` | `tf2_msgs/msg/TFMessage` | Gazebo → ROS (mobile-base odom transform) | Mobile robot, combined |
+| `/camera_info` | `sensor_msgs/msg/CameraInfo` | Gazebo → ROS | Mobile robot, combined |
+| `/image_raw` | `sensor_msgs/msg/Image` | Gazebo → ROS | Mobile robot, combined |
+| `/clock` | `rosgraph_msgs/msg/Clock` | Gazebo → ROS | All three |
 
 The robot_state_publisher additionally produces the robot's link transforms on `/tf` and `/tf_static`. Simulation launch files enable simulated time for robot_state_publisher and RViz2.
 
@@ -285,7 +318,7 @@ The robot_state_publisher additionally produces the robot's link transforms on `
 
 Useful commands when modifying the models:
 
-From the workspace root with ROS 2 sourced, expand and verify all three Xacro models:
+From the workspace root with ROS 2 sourced, expand and verify all three Xacro models, joint connections, actuator plugin coverage, camera definitions and joint-state publisher configuration:
 
 ```bash
 python3 scripts/validate_models.py
@@ -325,11 +358,13 @@ Optionally install `liburdfdom-tools` to validate the expanded URDF with `check_
 
 - [x] Modular robot descriptions, joint definitions and reusable inertia macros
 - [x] RViz2 launch configurations for all three models
-- [x] Separate Gazebo launch configurations and topic bridges for the mobile robot and standalone arm
+- [x] Separate Gazebo launch configurations and topic bridges for all three robot models
+- [x] Shared furnished world, reusable base and arm simulation plugins, and unified combined joint feedback
 - [x] Preserved historical TF documentation
 - [ ] Re-run all models in a fresh ROS 2 Jazzy / Gazebo Harmonic environment after repository cleanup
 - [ ] Capture updated RViz and Gazebo demonstrations for each model
-- [ ] Integrate a combined mobile-manipulator Gazebo launch and unified control
+- [ ] Validate combined base motion, arm joints, camera and TF together in Gazebo
+- [ ] Explore coordinated manipulation and navigation planning
 - [ ] Explore ros2_control, Nav2, SLAM, and MoveIt 2 in follow-up work
 
 The configurations have been organized for reproducibility, but fresh simulator runtime verification is still required. No physical-hardware or autonomous-navigation performance claims are made.

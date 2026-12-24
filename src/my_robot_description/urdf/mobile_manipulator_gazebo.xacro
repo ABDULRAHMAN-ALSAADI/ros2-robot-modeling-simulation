@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Reuse the standalone drive and arm controls, without either standalone
+       joint-state publisher. Report all four moving joints in one message. -->
+  <xacro:include filename="mobile_drive_gazebo.xacro"/>
+  <xacro:include filename="arm_control_gazebo.xacro"/>
+
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+      <joint_name>base_left_wheel_joint</joint_name>
+      <joint_name>base_right_wheel_joint</joint_name>
+      <joint_name>base_forearm_joint</joint_name>
+      <joint_name>forearm_hand_joint</joint_name>
+      <topic>/model/mobile_manipulator/joint_states</topic>
+    </plugin>
+  </gazebo>
+
+</robot>

@@ -1,32 +1,12 @@
 <launch>
-  <arg name="world" default="$(find-pkg-share my_robot_bringup)/worlds/empty_world.sdf"
+  <!-- All three configurations use the original furnished test world by default. -->
+  <arg name="world" default="$(find-pkg-share my_robot_bringup)/worlds/test_world.sdf"
        description="SDF world path (the bundled worlds are both named empty)"/>
 
-  <let name="robot_urdf_path"
-       value="$(find-pkg-share my_robot_description)/urdf/robotics_arm.xacro"/>
-  <!-- Expand once and supply the identical XML to both ROS and Gazebo. -->
-  <let name="robot_description" value="$(command 'xacro $(var robot_urdf_path)')"/>
-  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
-    <param name="robot_description" type="str" value="$(var robot_description)"/>
-    <param name="use_sim_time" value="true"/>
-  </node>
-
-  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
-    <arg name="gz_args" value="$(var world) -r"/>
+  <include file="$(find-pkg-share my_robot_bringup)/launch/spawn_robot.launch.xml">
+    <arg name="world" value="$(var world)"/>
+    <arg name="model_file" value="robotics_arm.xacro"/>
+    <arg name="model_name" value="my_robot"/>
+    <arg name="bridge_file" value="arm_bridge.yaml"/>
   </include>
-  <node pkg="ros_gz_sim" exec="create" args="-world empty -param robot_description -name my_robot" output="screen">
-    <param name="robot_description" type="str" value="$(var robot_description)"/>
-  </node>
-
-  <let name="gz_config_path"
-       value="$(find-pkg-share my_robot_bringup)/config/arm_bridge.yaml"/>
-  <node pkg="ros_gz_bridge" exec="parameter_bridge">
-    <param name="config_file" value="$(var gz_config_path)"/>
-  </node>
-
-  <let name="rviz_config_path"
-       value="$(find-pkg-share my_robot_description)/rviz/urdf_config.rviz"/>
-  <node pkg="rviz2" exec="rviz2" output="screen" args="-d $(var rviz_config_path)">
-    <param name="use_sim_time" value="true"/>
-  </node>
 </launch>

@@ -7,6 +7,7 @@
 
   <!-- Mobile robot -->
   <xacro:include filename="mobile_base.xacro"/>
+  <xacro:include filename="camera.xacro"/>
 
   <!-- Robotic arm -->
   <xacro:include filename="arm_component.xacro"/>
@@ -17,5 +18,8 @@
     <child link="arm_base_link"/>
     <origin xyz="0.25 0 ${base_height}" rpy="0 0 0"/>
   </joint>
+
+  <!-- Unified simulation plugins; ignored by RViz robot visualization. -->
+  <xacro:include filename="mobile_manipulator_gazebo.xacro"/>
 
 </robot>

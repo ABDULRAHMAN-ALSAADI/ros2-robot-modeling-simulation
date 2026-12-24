@@ -17,7 +17,7 @@ MODELS = {
         "base_footprint", MOBILE_LINKS | {"camera_link", "camera_link_optical"}, WHEEL_JOINTS
     ),
     "robotics_arm.xacro": ("world", ARM_LINKS | {"world", "base_footprint"}, ARM_JOINTS),
-    "mobile_manipulator.xacro": ("base_footprint", MOBILE_LINKS | ARM_LINKS, WHEEL_JOINTS | ARM_JOINTS),
+    "mobile_manipulator.xacro": ("base_footprint", MOBILE_LINKS | ARM_LINKS | {"camera_link", "camera_link_optical"}, WHEEL_JOINTS | ARM_JOINTS),
 }
 
 
@@ -47,6 +47,21 @@ def validate(path, expected_root, expected_links, expected_moving):
             break
         visited = next_visited
     assert visited == set(links), "Disconnected links or cycle"
+    plugins = robot.findall("gazebo/plugin")
+    joint_publishers = [p for p in plugins if p.get("name") == "gz::sim::systems::JointStatePublisher"]
+    assert len(joint_publishers) == 1, "Exactly one Gazebo joint-state publisher is required"
+    feedback_joints = {j.text for j in joint_publishers[0].findall("joint_name")}
+    assert feedback_joints == expected_moving, f"Incomplete joint feedback: {feedback_joints ^ expected_moving}"
+    drive_plugins = [p for p in plugins if p.get("name") == "gz::sim::systems::DiffDrive"]
+    assert len(drive_plugins) == int(bool(expected_moving & WHEEL_JOINTS)), "Unexpected mobile-drive plugins"
+    if drive_plugins:
+        assert {drive_plugins[0].findtext("left_joint"), drive_plugins[0].findtext("right_joint")} == WHEEL_JOINTS
+    arm_controllers = [p for p in plugins if p.get("name") == "gz::sim::systems::JointPositionController"]
+    assert len(arm_controllers) == len(expected_moving & ARM_JOINTS), "Unexpected arm controller count"
+    controlled_joints = {p.findtext("joint_name") for p in arm_controllers}
+    assert controlled_joints == expected_moving & ARM_JOINTS, "Arm controllers do not match the arm joints"
+    cameras = robot.findall("gazebo/sensor[@type='camera']")
+    assert len(cameras) == int("camera_link" in expected_links), "Unexpected camera sensor count"
     print(f"PASS {path.name}: {len(links)} links, {len(joint_names)} joints; root={expected_root}")
 
 
