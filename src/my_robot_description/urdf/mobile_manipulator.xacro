@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<robot name="mobile_manipulator"
+       xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Common properties -->
+  <xacro:include filename="common_properties.xacro"/>
+
+  <!-- Mobile robot -->
+  <xacro:include filename="mobile_base.xacro"/>
+
+  <!-- Robotic arm -->
+  <xacro:include filename="arm_component.xacro"/>
+
+  <!-- Attach the arm to the mobile robot -->
+  <joint name="arm_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="arm_base_link"/>
+    <origin xyz="0.25 0 ${base_height}" rpy="0 0 0"/>
+  </joint>
+
+</robot>

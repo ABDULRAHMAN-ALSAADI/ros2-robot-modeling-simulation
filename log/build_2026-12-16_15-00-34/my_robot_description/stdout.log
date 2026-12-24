@@ -1,0 +1,27 @@
+-- Found ament_cmake: 2.5.7 (/opt/ros/jazzy/share/ament_cmake/cmake)
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/kambe/ros2_ws_beg2/build/my_robot_description
+-- Install configuration: ""
+-- Execute custom install script
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description//urdf/common_properties.xacro
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description//urdf/mobile_base.xacro
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description//urdf/my_robot.urdf.xacro
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description//launch/display.launch.xml
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description//rviz/urdf_config.rviz
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/ament_index/resource_index/package_run_dependencies/my_robot_description
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/ament_index/resource_index/parent_prefix_path/my_robot_description
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/environment/ament_prefix_path.sh
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/environment/ament_prefix_path.dsv
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/environment/path.sh
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/environment/path.dsv
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/local_setup.bash
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/local_setup.sh
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/local_setup.zsh
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/local_setup.dsv
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/package.dsv
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/ament_index/resource_index/packages/my_robot_description
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/cmake/my_robot_descriptionConfig.cmake
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/cmake/my_robot_descriptionConfig-version.cmake
+-- Symlinking: /home/kambe/ros2_ws_beg2/install/my_robot_description/share/my_robot_description/package.xml

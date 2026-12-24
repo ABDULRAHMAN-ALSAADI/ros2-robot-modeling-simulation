@@ -1,0 +1,1 @@
+/home/kambe/ros2_ws_beg2/build/my_robot_description/ament_cmake_core/my_robot_descriptionConfig.cmake
